@@ -15,6 +15,8 @@ const KEYS = new Set([
 
 export class Input {
   private pressed = new Set<string>();
+  /** 鼠标左键是否按住 */
+  private mouseHeld = false;
 
   constructor(target: Window = window) {
     target.addEventListener('keydown', (e) => {
@@ -25,7 +27,16 @@ export class Input {
     target.addEventListener('keyup', (e) => {
       this.pressed.delete(e.code);
     });
-    target.addEventListener('blur', () => this.pressed.clear());
+    target.addEventListener('mousedown', (e) => {
+      if (e.button === 0) this.mouseHeld = true;
+    });
+    target.addEventListener('mouseup', (e) => {
+      if (e.button === 0) this.mouseHeld = false;
+    });
+    target.addEventListener('blur', () => {
+      this.pressed.clear();
+      this.mouseHeld = false;
+    });
   }
 
   has(...codes: string[]): boolean {
@@ -45,7 +56,7 @@ export class Input {
     return this.has('ArrowRight', 'KeyD');
   }
   get fire(): boolean {
-    return this.has('Space', 'KeyJ');
+    return this.mouseHeld || this.has('Space', 'KeyJ');
   }
   get restart(): boolean {
     return this.has('KeyR');

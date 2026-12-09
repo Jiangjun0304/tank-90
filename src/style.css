@@ -14,6 +14,8 @@ body {
   background: radial-gradient(circle at 50% 30%, #232329, #0d0d10 70%);
   color: #e6e6e6;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .frame {
@@ -33,6 +35,7 @@ body {
   background: #1b1b1f;
   image-rendering: pixelated;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  cursor: crosshair;
 }
 
 .hint {
