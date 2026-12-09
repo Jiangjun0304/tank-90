@@ -1,20 +1,29 @@
 import { COLORS, FIRE_COOLDOWN, PLAYER_SPEED, TANK_SIZE } from '../core/config';
 import type { GameMap } from './map';
-import { DIR_VECTOR, type Direction, type Rect } from './types';
+import { DIR_VECTOR, type Direction, type Faction, type Rect } from './types';
+
+const PALETTE = {
+  player: { body: COLORS.player, dark: COLORS.playerDark, tread: COLORS.playerTread },
+  enemy: { body: COLORS.enemy, dark: COLORS.enemyDark, tread: COLORS.enemyTread },
+} as const;
 
 export class Tank {
   x: number;
   y: number;
   readonly w = TANK_SIZE;
   readonly h = TANK_SIZE;
+  readonly faction: Faction;
+  hp: number;
   dir: Direction = 'up';
   speed = PLAYER_SPEED;
   /** 开火冷却剩余毫秒 */
   private cooldown = 0;
 
-  constructor(x: number, y: number) {
+  constructor(x: number, y: number, faction: Faction = 'player', hp = 1) {
     this.x = x;
     this.y = y;
+    this.faction = faction;
+    this.hp = hp;
   }
 
   get rect(): Rect {
@@ -45,8 +54,9 @@ export class Tank {
   /**
    * 朝指定方向前进。按 1px 步进做碰撞，避免高速穿墙。
    * 转向时若离网格线足够近会吸附，手感接近街机原版。
+   * @returns 本帧是否真的移动了（被墙挡住返回 false，供 AI 判断）
    */
-  move(dir: Direction, dtMs: number, map: GameMap): void {
+  move(dir: Direction, dtMs: number, map: GameMap): boolean {
     const factor = dtMs / 16.667;
 
     if (this.dir !== dir) {
@@ -56,6 +66,7 @@ export class Tank {
 
     const v = DIR_VECTOR[dir];
     let remaining = this.speed * factor;
+    let moved = false;
     while (remaining > 0) {
       const step = Math.min(1, remaining);
       remaining -= step;
@@ -64,7 +75,9 @@ export class Tank {
       if (map.collides({ x: nx, y: ny, w: this.w, h: this.h })) break;
       this.x = nx;
       this.y = ny;
+      moved = true;
     }
+    return moved;
   }
 
   private alignToGrid(dir: Direction): void {
@@ -80,11 +93,14 @@ export class Tank {
 
   render(ctx: CanvasRenderingContext2D): void {
     const { x, y, w, h, dir } = this;
-    ctx.fillStyle = COLORS.playerDark;
+    const c = PALETTE[this.faction];
+
+    // 车体
+    ctx.fillStyle = c.dark;
     ctx.fillRect(x, y, w, h);
 
     // 履带
-    ctx.fillStyle = '#1f6b34';
+    ctx.fillStyle = c.tread;
     if (dir === 'up' || dir === 'down') {
       ctx.fillRect(x + 1, y, 4, h);
       ctx.fillRect(x + w - 5, y, 4, h);
@@ -94,13 +110,12 @@ export class Tank {
     }
 
     // 炮塔
-    ctx.fillStyle = COLORS.player;
+    ctx.fillStyle = c.body;
     ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
 
     // 炮管
     const cx = x + w / 2;
     const cy = y + h / 2;
-    ctx.fillStyle = COLORS.player;
     if (dir === 'up') ctx.fillRect(cx - 2, y - 4, 4, h / 2 + 4);
     else if (dir === 'down') ctx.fillRect(cx - 2, cy - 2, 4, h / 2 + 4);
     else if (dir === 'left') ctx.fillRect(x - 4, cy - 2, w / 2 + 4, 4);

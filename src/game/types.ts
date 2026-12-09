@@ -1,5 +1,8 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
+/** 阵营：决定配色与子弹归属 */
+export type Faction = 'player' | 'enemy';
+
 export type TileKind = 'empty' | 'brick' | 'steel' | 'water' | 'base';
 
 export interface Rect {

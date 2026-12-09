@@ -1,6 +1,5 @@
 import { BULLET_SIZE, BULLET_SPEED, COLORS, HEIGHT, WIDTH } from '../core/config';
-import type { Direction, Rect } from './types';
-import { DIR_VECTOR } from './types';
+import { DIR_VECTOR, type Direction, type Faction, type Rect } from './types';
 
 export class Bullet {
   x: number;
@@ -8,13 +7,16 @@ export class Bullet {
   readonly w = BULLET_SIZE;
   readonly h = BULLET_SIZE;
   readonly dir: Direction;
+  /** 归属阵营：只有对方阵营的子弹才能打中自己 */
+  readonly owner: Faction;
   alive = true;
 
-  constructor(x: number, y: number, dir: Direction) {
+  constructor(x: number, y: number, dir: Direction, owner: Faction) {
     // 以出膛点为中心
     this.x = x - BULLET_SIZE / 2;
     this.y = y - BULLET_SIZE / 2;
     this.dir = dir;
+    this.owner = owner;
   }
 
   get rect(): Rect {
@@ -32,7 +34,7 @@ export class Bullet {
   }
 
   render(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = COLORS.bullet;
+    ctx.fillStyle = this.owner === 'player' ? COLORS.bullet : COLORS.enemyBullet;
     ctx.fillRect(this.x, this.y, this.w, this.h);
   }
 }
