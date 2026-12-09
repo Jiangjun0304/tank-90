@@ -37,13 +37,17 @@ export class Tank {
     return { x: cx + v.x * (this.w / 2), y: cy + v.y * (this.h / 2) };
   }
 
+  /** 每帧都要调用：冷却计时与移动解耦，静止时也能恢复开火能力 */
+  tick(dtMs: number): void {
+    if (this.cooldown > 0) this.cooldown -= dtMs;
+  }
+
   /**
    * 朝指定方向前进。按 1px 步进做碰撞，避免高速穿墙。
    * 转向时若离网格线足够近会吸附，手感接近街机原版。
    */
   move(dir: Direction, dtMs: number, map: GameMap): void {
     const factor = dtMs / 16.667;
-    if (this.cooldown > 0) this.cooldown -= dtMs;
 
     if (this.dir !== dir) {
       this.dir = dir;

@@ -53,6 +53,7 @@ export class Game {
 
     const dir = this.readDirection();
     if (dir) this.player.move(dir, dt, this.map);
+    this.player.tick(dt);
 
     if (this.input.fire && this.player.canFire) {
       const m = this.player.muzzle();
