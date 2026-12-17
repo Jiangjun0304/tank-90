@@ -19,6 +19,15 @@ npm run preview  # 本地预览构建产物
 npm run typecheck # 只做类型检查
 ```
 
+### Windows 桌面版
+
+```bash
+npm run desktop      # 构建并启动 Electron 桌面版
+npm run dist:win     # 构建 Windows x64 NSIS 安装包，输出到 release/
+```
+
+安装包默认文件名为 `Tank-90-Setup-0.1.0.exe`。
+
 ## 操作
 
 | 按键 | 功能 |
