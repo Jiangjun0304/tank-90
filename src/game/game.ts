@@ -2,7 +2,8 @@ import {
   COLORS,
   ENEMY_SPAWN_DELAY,
   HEIGHT,
-  PLAYER_LIVES,
+  PLAYER_HP,
+  PLAYER_MAX_REVIVES,
   RESPAWN_INVULN,
   TILE,
   WIDTH,
@@ -27,12 +28,12 @@ export class Game {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly input = new Input();
   private map = new GameMap();
-  private player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y);
+  private player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y, 'player', PLAYER_HP);
   private enemies: EnemyTank[] = [];
   private bullets: Bullet[] = [];
   private score = 0;
   private kills = 0;
-  private lives = PLAYER_LIVES;
+  private revivesLeft = PLAYER_MAX_REVIVES;
   private spawnTimer = 0;
   private spawnIndex = 0;
   private invuln = 0;
@@ -61,12 +62,12 @@ export class Game {
 
   private reset(): void {
     this.map = new GameMap();
-    this.player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y);
+    this.player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y, 'player', PLAYER_HP);
     this.enemies = [];
     this.bullets = [];
     this.score = 0;
     this.kills = 0;
-    this.lives = PLAYER_LIVES;
+    this.revivesLeft = PLAYER_MAX_REVIVES;
     this.spawnTimer = 0;
     this.spawnIndex = 0;
     this.invuln = 0;
@@ -151,12 +152,15 @@ export class Game {
   }
 
   private damagePlayer(): void {
-    this.lives -= 1;
-    if (this.lives <= 0) {
+    this.player.hp -= 1;
+    if (this.player.hp > 0) return;
+
+    if (this.revivesLeft <= 0) {
       this.gameOver('坦克全部损毁');
       return;
     }
-    this.player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y);
+    this.revivesLeft -= 1;
+    this.player = new Tank(PLAYER_SPAWN.x, PLAYER_SPAWN.y, 'player', PLAYER_HP);
     this.invuln = RESPAWN_INVULN;
   }
 
@@ -233,10 +237,12 @@ export class Game {
     ctx.fillText(`SCORE ${this.score.toString().padStart(5, '0')}`, 8, 18);
 
     ctx.textAlign = 'right';
-    const hearts = '♥'.repeat(Math.max(this.lives, 0));
     ctx.fillStyle = COLORS.player;
-    ctx.fillText(hearts, WIDTH - 8, 18);
+    const hp = '♥'.repeat(Math.max(this.player.hp, 0));
+    ctx.fillText(`HP ${hp}`, WIDTH - 8, 18);
+    const revives = '♥'.repeat(Math.max(this.revivesLeft, 0));
+    ctx.fillText(`复活 ${revives}`, WIDTH - 8, 34);
     ctx.fillStyle = COLORS.enemy;
-    ctx.fillText(`击毁 ${this.kills}`, WIDTH - 8, 34);
+    ctx.fillText(`击毁 ${this.kills}`, WIDTH - 8, 50);
   }
 }

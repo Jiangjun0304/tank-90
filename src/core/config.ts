@@ -21,7 +21,8 @@ export const ENEMY_TURN_MAX = 1400;
 export const ENEMY_SPAWN_DELAY = 900; // 上一辆被消灭后多久出下一辆
 
 /** 玩家 */
-export const PLAYER_LIVES = 3;
+export const PLAYER_HP = 2; // 每辆玩家坦克中两枪才被击毁
+export const PLAYER_MAX_REVIVES = 3; // 每局最多复活次数
 export const RESPAWN_INVULN = 1600; // 重生无敌时间 ms
 
 export const COLORS = {
